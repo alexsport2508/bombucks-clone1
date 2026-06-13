@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hash Clone</title>
+
+<style>
+body{
+    margin:0;
+    background:#0d0d12;
+    font-family:Arial,sans-serif;
+    color:white;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+}
+
+h1{
+    margin-top:20px;
+}
+
+#multiplier{
+    margin:15px;
+    font-size:28px;
+    font-weight:bold;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(3,90px);
+    gap:12px;
+    margin-top:20px;
+}
+
+.cell{
+    width:90px;
+    height:90px;
+    border-radius:20px;
+    border:2px solid #333;
+    background:#15151d;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+.cell:hover{
+    transform:scale(1.05);
+}
+
+.safe{
+    background:#00ff88;
+    box-shadow:0 0 20px #00ff88;
+}
+
+.bomb{
+    background:#ff4040;
+}
+
+.disabled{
+    pointer-events:none;
+}
+
+.controls{
+    margin-top:25px;
+}
+
+button{
+    padding:12px 25px;
+    border:none;
+    border-radius:12px;
+    cursor:pointer;
+    font-size:16px;
+}
+</style>
+</head>
+<body>
+
+<h1>HASH</h1>
+
+<div id="multiplier">1.00x</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="controls">
+<button onclick="cashout()">Забрать выигрыш</button>
+</div>
+
+<script>
+
+const rows = 4;
+const cols = 3;
+
+const multipliers = [
+    1.43,
+    2.14,
+    3.20,
+    10.81
+];
+
+let currentRow = 0;
+let safePath = [];
+let gameOver = false;
+
+function generatePath(){
+    safePath = [];
+    for(let i=0;i<rows;i++){
+        safePath.push(Math.floor(Math.random()*cols));
+    }
+}
+
+function createBoard(){
+
+    const grid = document.getElementById("grid");
+    grid.innerHTML="";
+
+    for(let r=rows-1;r>=0;r--){
+
+        for(let c=0;c<cols;c++){
+
+            const cell=document.createElement("div");
+
+            cell.className="cell";
+            cell.dataset.row=r;
+            cell.dataset.col=c;
+
+            cell.onclick=()=>selectCell(r,c,cell);
+
+            grid.appendChild(cell);
+        }
+    }
+}
+
+function selectCell(row,col,cell){
+
+    if(gameOver) return;
+
+    if(row!==currentRow) return;
+
+    if(col===safePath[row]){
+
+        cell.classList.add("safe");
+
+        document.getElementById("multiplier").innerText =
+            multipliers[row].toFixed(2)+"x";
+
+        currentRow++;
+
+        if(currentRow===rows){
+
+            gameOver=true;
+            reveal();
+            setTimeout(()=>{
+                alert("YOU WIN");
+            },300);
+        }
+
+    }else{
+
+        cell.classList.add("bomb");
+
+        gameOver=true;
+
+        reveal();
+
+        setTimeout(()=>{
+            alert("БОМБА!");
+        },300);
+    }
+}
+
+function reveal(){
+
+    document.querySelectorAll(".cell").forEach(cell=>{
+
+        let r=parseInt(cell.dataset.row);
+        let c=parseInt(cell.dataset.col);
+
+        if(c===safePath[r]){
+            cell.classList.add("safe");
+        }else{
+            cell.classList.add("bomb");
+        }
+
+        cell.classList.add("disabled");
+    });
+}
+
+function cashout(){
+
+    if(currentRow===0){
+        alert("Сначала сделайте ход");
+        return;
+    }
+
+    gameOver=true;
+
+    alert(
+      "Вы забрали выигрыш: "
+      + multipliers[currentRow-1].toFixed(2)
+      + "x"
+    );
+
+    reveal();
+}
+
+generatePath();
+createBoard();
+
+</script>
+
+</body>
+</html>
